@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout | AuraMarket{% endblock %}
+
+{% block content %}
+
+<h1 style="margin-bottom: 2rem;">Checkout</h1>
+
+<form method="POST" action="{% url 'checkout' %}" class="cart-layout">
+  {% csrf_token %}
+
+  <!-- Left Column: Shipping & Payment Form -->
+  <div style="display:flex; flex-direction:column; gap:2rem;">
+    
+    <!-- Shipping Address Card -->
+    <div class="card">
+      <h3 style="font-size:1.2rem; margin-bottom:1.5rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem; color:var(--text-main);">1. Shipping Information</h3>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.2rem;">
+        <div class="form-group">
+          <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+          {{ form.full_name }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.email.id_for_label }}">Email Address</label>
+          {{ form.email }}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.phone.id_for_label }}">Phone Number</label>
+        {{ form.phone }}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.address.id_for_label }}">Shipping Address</label>
+        {{ form.address }}
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.2rem;">
+        <div class="form-group">
+          <label for="{{ form.city.id_for_label }}">City</label>
+          {{ form.city }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.zip_code.id_for_label }}">Zip / Postal Code</label>
+          {{ form.zip_code }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Payment Method Card -->
+    <div class="card">
+      <h3 style="font-size:1.2rem; margin-bottom:1.5rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem; color:var(--text-main);">2. Payment Method (Simulated Sandbox)</h3>
+      
+      <div class="form-group">
+        <label>Select Payment Option:</label>
+        <select name="payment_method" class="form-control">
+          <option value="Credit/Debit Card (Simulated)">Credit / Debit Card (Simulated)</option>
+          <option value="Apple Pay / Google Pay">Apple Pay / Google Pay</option>
+          <option value="Crypto (USDC/USDT)">Crypto (USDC/USDT)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.card_number.id_for_label }}">Card Number</label>
+        {{ form.card_number }}
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.2rem;">
+        <div class="form-group">
+          <label for="{{ form.card_expiry.id_for_label }}">Expiry Date</label>
+          {{ form.card_expiry }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.card_cvv.id_for_label }}">CVV Code</label>
+          {{ form.card_cvv }}
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Right Column: Order Review Box -->
+  <div>
+    <div class="card" style="position:sticky; top:6rem;">
+      <h3 style="font-size:1.2rem; margin-bottom:1.2rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem; color:var(--text-main);">Items in Order</h3>
+
+      <div style="display:flex; flex-direction:column; gap:1rem; margin-bottom:1.5rem; max-height:260px; overflow-y:auto; padding-right:0.5rem;">
+        {% for item in cart %}
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.9rem;">
+            <div>
+              <strong>{{ item.quantity }}x</strong> <span style="color:var(--text-main);">{{ item.product.name }}</span>
+            </div>
+            <span style="color:var(--text-main); font-weight:600;">${{ item.total_price }}</span>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div style="border-top:1px solid var(--border-color); padding-top:1rem; display:flex; flex-direction:column; gap:0.5rem; margin-bottom:1.5rem;">
+        <div style="display:flex; justify-content:space-between; color:var(--text-muted);">
+          <span>Subtotal</span>
+          <span style="color:var(--text-main); font-weight:600;">${{ cart.get_subtotal_price }}</span>
+        </div>
+        {% if cart.discount_percent > 0 %}
+          <div style="display:flex; justify-content:space-between; color:var(--accent-emerald);">
+            <span>Discount ({{ cart.discount_percent }}% OFF)</span>
+            <span style="font-weight:700;">-${{ cart.get_discount_amount }}</span>
+          </div>
+        {% endif %}
+        <div style="display:flex; justify-content:space-between; color:var(--text-muted);">
+          <span>Estimated Tax</span>
+          <span style="color:var(--text-main); font-weight:600;">${{ cart.get_tax }}</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; color:var(--text-muted);">
+          <span>Shipping</span>
+          <span style="color:var(--text-main); font-weight:600;">{% if cart.get_shipping == 0 %}FREE{% else %}${{ cart.get_shipping }}{% endif %}</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:1.3rem; font-weight:700; color:var(--text-main); border-top:1px dashed var(--border-color); padding-top:0.75rem; margin-top:0.5rem;">
+          <span>Total Amount</span>
+          <span>${{ cart.get_total_price }}</span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" style="padding:1rem; font-size:1.05rem;">
+        <span>🔒 Complete Order Now</span>
+      </button>
+    </div>
+  </div>
+
+</form>
+
+{% endblock %}

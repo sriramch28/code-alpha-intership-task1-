@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile | AuraMarket{% endblock %}
+
+{% block content %}
+
+<h1 style="margin-bottom: 2rem;">User Settings & Profile</h1>
+
+<div class="cart-layout">
+  
+  <!-- Left Side: Profile Form -->
+  <div class="card">
+    <h3 style="font-size:1.2rem; margin-bottom:1.5rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem;">Account Information</h3>
+
+    <form method="POST" action="{% url 'profile' %}">
+      {% csrf_token %}
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.2rem;">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" name="first_name" value="{{ form.initial.first_name }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" name="last_name" value="{{ form.initial.last_name }}" class="form-control">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" name="email" value="{{ form.initial.email }}" class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label>Phone Number</label>
+        {{ form.phone }}
+      </div>
+
+      <div class="form-group">
+        <label>Default Shipping Address</label>
+        {{ form.address }}
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.2rem;">
+        <div class="form-group">
+          <label>City</label>
+          {{ form.city }}
+        </div>
+        <div class="form-group">
+          <label>Zip Code</label>
+          {{ form.zip_code }}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="margin-top:1rem;">Save Profile Settings</button>
+    </form>
+  </div>
+
+  <!-- Right Side: Profile Card Summary -->
+  <div>
+    <div class="card" style="text-align:center; padding:2rem;">
+      <div style="width:80px; height:80px; background:linear-gradient(135deg, var(--primary) 0%, var(--accent-cyan) 100%); border-radius:50%; margin:0 auto 1rem auto; display:flex; align-items:center; justify-content:center; font-size:2.2rem;">
+        👤
+      </div>
+      <h2>{{ user_obj.username }}</h2>
+      <p style="color:var(--text-muted); font-size:0.9rem; margin-top:0.2rem;">Member since {{ user_obj.date_joined|date:"M Y" }}</p>
+
+      <div style="border-top:1px solid var(--border-color); margin-top:1.5rem; padding-top:1.5rem; display:flex; flex-direction:column; gap:0.8rem;">
+        <a href="{% url 'order_history' %}" class="btn btn-secondary btn-block">📜 View Order History</a>
+        <a href="{% url 'logout' %}" class="btn btn-danger btn-block">Sign Out</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Shopping Cart | AuraMarket{% endblock %}
+
+{% block content %}
+
+<h1 style="margin-bottom: 2rem;">Shopping Cart</h1>
+
+{% if cart|length > 0 %}
+  <div class="cart-layout">
+    
+    <!-- Cart Items Table -->
+    <div class="card" style="padding:0; overflow:hidden;">
+      <table class="cart-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Total</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in cart %}
+            <tr id="cart-item-row-{{ item.product.id }}">
+              <td>
+                <div class="cart-item-info">
+                  {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="cart-item-img">
+                  {% else %}
+                    <div style="width:60px; height:60px; background:rgba(0,0,0,0.05); border-radius:8px; display:flex; align-items:center; justify-content:center;">📦</div>
+                  {% endif %}
+                  <div>
+                    <a href="{% url 'product_detail' item.product.slug %}" style="font-weight:700; color:var(--text-main);">
+                      {{ item.product.name }}
+                    </a>
+                    <div style="font-size:0.8rem; color:var(--text-muted);">{{ item.product.category.name }}</div>
+                  </div>
+                </div>
+              </td>
+              <td style="color:var(--text-main); font-weight:600;">${{ item.price }}</td>
+              <td>
+                <form action="{% url 'cart_update' item.product.id %}" method="POST" style="display:inline-block;">
+                  {% csrf_token %}
+                  <div class="quantity-control" style="transform:scale(0.85); transform-origin:left center;">
+                    <button type="button" class="qty-btn qty-minus">-</button>
+                    <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}" class="qty-input" onchange="this.form.submit()">
+                    <button type="button" class="qty-btn qty-plus">+</button>
+                  </div>
+                </form>
+              </td>
+              <td style="font-weight:800; color:var(--text-main); font-size:1.05rem;">${{ item.total_price }}</td>
+              <td>
+                <form action="{% url 'cart_remove' item.product.id %}" method="POST">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger btn-sm" title="Remove Item">✕</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Order Summary Card -->
+    <div>
+      <div class="card" style="position:sticky; top:6rem;">
+        <h3 style="font-size:1.2rem; margin-bottom:1.2rem; border-bottom:1px solid var(--border-color); padding-bottom:0.75rem; color:var(--text-main);">Order Summary</h3>
+        
+        <!-- Promo Coupon Form -->
+        <form method="POST" action="{% url 'apply_coupon' %}" style="margin-bottom:1.5rem; display:flex; gap:0.5rem;">
+          {% csrf_token %}
+          <input type="text" name="coupon_code" placeholder="Promo Code (e.g. AURA10)" value="{{ cart.coupon_code }}" class="form-control" style="padding:0.55rem 0.9rem; font-size:0.85rem; text-transform:uppercase;">
+          <button type="submit" class="btn btn-secondary btn-sm" style="padding:0.55rem 1rem;">Apply</button>
+        </form>
+
+        <div style="display:flex; justify-content:space-between; margin-bottom:0.8rem; color:var(--text-muted);">
+          <span>Subtotal</span>
+          <span style="color:var(--text-main); font-weight:600;">${{ cart.get_subtotal_price }}</span>
+        </div>
+
+        {% if cart.discount_percent > 0 %}
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.8rem; color:var(--accent-emerald);">
+            <span>Discount ({{ cart.discount_percent }}% OFF)</span>
+            <span style="font-weight:700;">-${{ cart.get_discount_amount }}</span>
+          </div>
+        {% endif %}
+
+        <div style="display:flex; justify-content:space-between; margin-bottom:0.8rem; color:var(--text-muted);">
+          <span>Est. Tax (8%)</span>
+          <span style="color:var(--text-main); font-weight:600;">${{ cart.get_tax }}</span>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; margin-bottom:1.2rem; color:var(--text-muted);">
+          <span>Shipping Fee</span>
+          {% if cart.get_shipping == 0 %}
+            <span style="color:var(--accent-emerald); font-weight:700;">FREE</span>
+          {% else %}
+            <span style="color:var(--text-main); font-weight:600;">${{ cart.get_shipping }}</span>
+          {% endif %}
+        </div>
+
+        <div style="border-top:1px solid var(--border-color); padding-top:1rem; margin-top:1rem; display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1.5rem;">
+          <span style="font-size:1.1rem; font-weight:700; color:var(--text-main);">Total</span>
+          <span class="price-current" style="font-size:1.9rem;">${{ cart.get_total_price }}</span>
+        </div>
+
+        <a href="{% url 'checkout' %}" class="btn btn-primary btn-block" style="padding:1rem;">
+          <span>Proceed to Checkout</span>
+          <span>→</span>
+        </a>
+
+        <a href="{% url 'product_list' %}" class="btn btn-secondary btn-block" style="margin-top:0.75rem;">
+          Continue Shopping
+        </a>
+      </div>
+    </div>
+
+  </div>
+{% else %}
+  <div class="card" style="text-align:center; padding:4rem 2rem; max-width:600px; margin:2rem auto;">
+    <div style="font-size:4rem; margin-bottom:1rem;">🛒</div>
+    <h2>Your Cart is Empty</h2>
+    <p style="color:var(--text-muted); margin-top:0.5rem;">Looks like you haven't added any products to your shopping cart yet.</p>
+    <a href="{% url 'product_list' %}" class="btn btn-primary" style="margin-top:2rem;">Start Shopping</a>
+  </div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Confirmed #{{ order.id }} | AuraMarket{% endblock %}
+
+{% block content %}
+
+<div class="card" style="max-width:750px; margin:2rem auto; text-align:center; padding:3rem 2rem;">
+  <div style="width:70px; height:70px; background:rgba(16,185,129,0.2); border:2px solid var(--accent-emerald); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2rem; color:var(--accent-emerald); margin:0 auto 1.5rem auto;">
+    ✓
+  </div>
+
+  <h1 style="margin-bottom:0.5rem;">Order Successfully Placed!</h1>
+  <p style="color:var(--text-muted); font-size:1.1rem; margin-bottom:2rem;">
+    Thank you for your purchase, <strong>{{ order.full_name }}</strong>. We are processing order <strong>#{{ order.id }}</strong>.
+  </p>
+
+  <!-- Order Receipt Details -->
+  <div class="card" style="text-align:left; background:var(--bg-input); margin-bottom:2rem;">
+    <div style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-color); padding-bottom:1rem; margin-bottom:1rem; color:var(--text-main);">
+      <div>
+        <div style="font-size:0.85rem; color:var(--text-muted);">ORDER ID</div>
+        <strong style="font-size:1.1rem; font-family:var(--font-heading);">#{{ order.id }}</strong>
+      </div>
+      <div>
+        <div style="font-size:0.85rem; color:var(--text-muted);">STATUS</div>
+        <span class="detail-stock stock-in">{{ order.status }}</span>
+      </div>
+      <div>
+        <div style="font-size:0.85rem; color:var(--text-muted);">DATE</div>
+        <strong>{{ order.created_at|date:"M d, Y" }}</strong>
+      </div>
+    </div>
+
+    <h4 style="margin-bottom:1rem; color:var(--text-main);">Items Purchased</h4>
+    <div style="display:flex; flex-direction:column; gap:0.75rem; margin-bottom:1.5rem;">
+      {% for item in order.items.all %}
+        <div style="display:flex; justify-content:space-between; font-size:0.95rem; color:var(--text-main);">
+          <span>{{ item.quantity }}x {{ item.product_name }}</span>
+          <strong>${{ item.get_cost }}</strong>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div style="border-top:1px solid var(--border-color); padding-top:1rem; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:1.1rem; font-weight:700; color:var(--text-main);">Total Charged:</span>
+      <span class="price-current" style="font-size:1.6rem;">${{ order.total_amount }}</span>
+    </div>
+  </div>
+
+  <div style="display:flex; justify-content:center; gap:1rem;">
+    <a href="{% url 'product_list' %}" class="btn btn-primary">Continue Shopping</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'order_history' %}" class="btn btn-secondary">View Order History</a>
+    {% endif %}
+  </div>
+
+</div>
+
+{% endblock %}

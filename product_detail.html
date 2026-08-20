@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} | AuraMarket{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb Navigation -->
+<nav style="margin-bottom:1.8rem; font-size:0.9rem; color:var(--text-muted);">
+  <a href="{% url 'product_list' %}" style="color:var(--text-muted);">Home</a> &nbsp;/&nbsp;
+  <a href="{% url 'product_list' %}?category={{ product.category.slug }}" style="color:var(--text-muted);">{{ product.category.name }}</a> &nbsp;/&nbsp;
+  <span style="color:var(--text-main); font-weight:600;">{{ product.name }}</span>
+</nav>
+
+<!-- Main Detail Section -->
+<div class="product-detail-layout">
+  
+  <!-- Left Column: Photorealistic Product Image -->
+  <div class="gallery-main">
+    {% if product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.name }}" id="main-product-image">
+    {% else %}
+      <div style="font-size:5rem; opacity:0.3;">📦</div>
+    {% endif %}
+  </div>
+
+  <!-- Right Column: Product Information & Purchase -->
+  <div class="detail-content">
+    <span class="product-cat" style="font-size:0.88rem;">{{ product.category.name }}</span>
+    <h1>{{ product.name }}</h1>
+
+    <div style="display:flex; align-items:center; gap:1.5rem; margin-bottom:1.2rem;">
+      <div class="product-rating" style="font-size:1.1rem; margin-bottom:0;">
+        <span>★ {{ product.rating }}</span>
+        <span style="color:var(--text-dim); font-size:0.9rem;">({{ product.review_count }} verified buyer reviews)</span>
+      </div>
+
+      {% if product.is_in_stock %}
+        <span class="detail-stock stock-in">✓ In Stock ({{ product.stock }} units left)</span>
+      {% else %}
+        <span class="detail-stock" style="background:rgba(244,63,94,0.15); color:var(--accent-rose); border:1px solid rgba(244,63,94,0.3);">Out of Stock</span>
+      {% endif %}
+    </div>
+
+    <!-- Pricing -->
+    <div style="display:flex; align-items:baseline; gap:1rem; margin-bottom:1.5rem;">
+      <span class="price-current" style="font-size:2.6rem;">${{ product.price }}</span>
+      {% if product.old_price %}
+        <span class="price-old" style="font-size:1.3rem;">${{ product.old_price }}</span>
+        <span class="product-badge" style="position:static;">Save {{ product.discount_percent }}%</span>
+      {% endif %}
+    </div>
+
+    <p style="color:var(--text-muted); font-size:1.05rem; line-height:1.75; margin-bottom:2rem;">
+      {{ product.description }}
+    </p>
+
+    <!-- Purchase Form -->
+    <form action="{% url 'cart_add' product.id %}" method="POST" class="ajax-add-to-cart" style="margin-bottom:2.5rem;">
+      {% csrf_token %}
+      <div style="display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap;">
+        
+        <div>
+          <label style="display:block; font-size:0.85rem; color:var(--text-muted); margin-bottom:0.4rem;">Select Quantity:</label>
+          <div class="quantity-control">
+            <button type="button" class="qty-btn qty-minus">-</button>
+            <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="qty-input" id="detail-qty-input">
+            <button type="button" class="qty-btn qty-plus">+</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="padding:0.95rem 2.5rem; margin-top:1.3rem; flex:1; min-width:200px;" {% if not product.is_in_stock %}disabled{% endif %}>
+          <span>🛒 Add to Shopping Cart</span>
+        </button>
+
+      </div>
+    </form>
+
+    <!-- Interactive Tabs (Specifications / Shipping / Customer Reviews) -->
+    <div class="card tabs-parent" style="padding:1.5rem;">
+      <div class="tab-headers">
+        <button type="button" class="tab-btn active" data-tab="tab-specs">Technical Specs</button>
+        <button type="button" class="tab-btn" data-tab="tab-shipping">Shipping & Warranty</button>
+        <button type="button" class="tab-btn" data-tab="tab-reviews">Buyer Reviews ({{ product.review_count }})</button>
+      </div>
+
+      <!-- Tab 1: Specs -->
+      <div id="tab-specs" class="tab-content" style="display:block;">
+        {% if product.specifications %}
+          <table class="specs-table">
+            {% for key, val in product.specifications.items %}
+              <tr>
+                <td>{{ key }}</td>
+                <td><strong>{{ val }}</strong></td>
+              </tr>
+            {% endfor %}
+          </table>
+        {% else %}
+          <p style="color:var(--text-muted);">Standard manufacturer specifications apply.</p>
+        {% endif %}
+      </div>
+
+      <!-- Tab 2: Shipping -->
+      <div id="tab-shipping" class="tab-content" style="display:none; color:var(--text-muted); font-size:0.95rem; line-height:1.6;">
+        <p style="margin-bottom:0.75rem;">🚚 <strong>Express Shipping:</strong> Free standard shipping on orders above $100. Dispatched within 24 hours.</p>
+        <p style="margin-bottom:0.75rem;">🛡️ <strong>2-Year Warranty:</strong> Includes full replacement warranty against manufacturing defects.</p>
+        <p>🔄 <strong>30-Day Returns:</strong> Hassle-free 30-day money back guarantee.</p>
+      </div>
+
+      <!-- Tab 3: Customer Reviews -->
+      <div id="tab-reviews" class="tab-content" style="display:none;">
+        <div class="review-item">
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
+            <strong>David R. <span style="color:var(--accent-emerald); font-size:0.8rem;">✓ Verified Buyer</span></strong>
+            <span style="color:var(--accent-amber);">★★★★★</span>
+          </div>
+          <p style="color:var(--text-muted); font-size:0.9rem;">Exceeded all expectations! The build quality and audio output match flagship standards.</p>
+        </div>
+        <div class="review-item">
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.3rem;">
+            <strong>Elena S. <span style="color:var(--accent-emerald); font-size:0.8rem;">✓ Verified Buyer</span></strong>
+            <span style="color:var(--accent-amber);">★★★★★</span>
+          </div>
+          <p style="color:var(--text-muted); font-size:0.9rem;">Sleek aesthetics, high quality materials, and seamless setup.</p>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- Related Products Section -->
+{% if related_products %}
+<section style="margin-top:4rem;">
+  <h2 style="margin-bottom:1.5rem;">Recommended In This Category</h2>
+  <div class="product-grid">
+    {% for rel in related_products %}
+      <div class="product-card">
+        <a href="{% url 'product_detail' rel.slug %}" class="product-img-wrapper">
+          {% if rel.image %}
+            <img src="{{ rel.image.url }}" alt="{{ rel.name }}">
+          {% else %}
+            <div style="font-size:3rem; opacity:0.3;">📦</div>
+          {% endif %}
+        </a>
+        <div class="product-info">
+          <span class="product-cat">{{ rel.category.name }}</span>
+          <a href="{% url 'product_detail' rel.slug %}" class="product-title">{{ rel.name }}</a>
+          <div class="product-bottom">
+            <span class="price-current">${{ rel.price }}</span>
+            <a href="{% url 'product_detail' rel.slug %}" class="btn btn-secondary btn-sm">View Details</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}My Order History | AuraMarket{% endblock %}
+
+{% block content %}
+
+<h1 style="margin-bottom: 2rem;">My Order History</h1>
+
+{% if orders %}
+  <div style="display:flex; flex-direction:column; gap:1.5rem;">
+    {% for order in orders %}
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border-color); padding-bottom:1rem; margin-bottom:1rem; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <span style="font-size:0.85rem; color:var(--text-muted);">ORDER #</span>
+            <strong style="font-size:1.1rem; display:block; color:var(--text-main);">#{{ order.id }}</strong>
+          </div>
+          <div>
+            <span style="font-size:0.85rem; color:var(--text-muted);">PLACED ON</span>
+            <div style="font-weight:500; color:var(--text-main);">{{ order.created_at|date:"N j, Y, g:i a" }}</div>
+          </div>
+          <div>
+            <span style="font-size:0.85rem; color:var(--text-muted);">TOTAL</span>
+            <div style="font-weight:700; color:var(--accent-cyan); font-size:1.1rem;">${{ order.total_amount }}</div>
+          </div>
+          <div>
+            <span class="detail-stock stock-in">{{ order.status }}</span>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:0.6rem;">
+          {% for item in order.items.all %}
+            <div style="display:flex; justify-content:space-between; font-size:0.95rem; color:var(--text-muted);">
+              <span>• {{ item.quantity }}x {{ item.product_name }}</span>
+              <span style="color:var(--text-main); font-weight:600;">${{ item.get_cost }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card" style="text-align:center; padding:4rem 2rem; max-width:600px; margin:2rem auto;">
+    <div style="font-size:3.5rem; margin-bottom:1rem;">📜</div>
+    <h2>No Past Orders</h2>
+    <p style="color:var(--text-muted); margin-top:0.5rem;">You haven't placed any orders with this account yet.</p>
+    <a href="{% url 'product_list' %}" class="btn btn-primary" style="margin-top:1.5rem;">Explore Catalog</a>
+  </div>
+{% endif %}
+
+{% endblock %}

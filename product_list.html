@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}AuraMarket | Explore Tech & Accessories{% endblock %}
+
+{% block content %}
+
+<!-- Hero Banner -->
+{% if not search_query and not selected_category %}
+<section class="hero">
+  <div class="hero-content">
+    <span class="hero-badge">⚡ NEW SEASON ARRIVALS 2026</span>
+    <h1>Engineered Gear & <span class="text-gradient">Premium Aesthetics</span></h1>
+    <p>Discover crafted audio hardware, smart wearables, and high-performance workstation accessories designed for power users.</p>
+    <div style="display:flex; gap:1.2rem; flex-wrap:wrap;">
+      <a href="#product-catalog" class="btn btn-primary">
+        <span>Explore Catalog</span>
+        <span>↓</span>
+      </a>
+      <a href="{% url 'product_list' %}?category=audio-sound" class="btn btn-secondary">
+        <span>Audio Gear</span>
+      </a>
+    </div>
+  </div>
+
+  {% if featured_products %}
+    {% with feat=featured_products.0 %}
+      <div class="hero-showcase">
+        {% if feat.image %}
+          <img src="{{ feat.image.url }}" alt="{{ feat.name }}">
+        {% endif %}
+        <div class="showcase-overlay">
+          <span style="font-size:0.75rem; color:var(--accent-cyan); font-weight:700; text-transform:uppercase;">FEATURED PRODUCT</span>
+          <div style="font-weight:700; font-size:1rem; color:var(--text-main); margin-top:0.2rem;">{{ feat.name }}</div>
+          <div style="color:var(--accent-emerald); font-weight:800; font-size:1.1rem; margin-top:0.3rem;">${{ feat.price }}</div>
+        </div>
+      </div>
+    {% endwith %}
+  {% endif %}
+</section>
+{% endif %}
+
+<!-- Category Navigation Chips -->
+<div class="category-bar" id="category-bar">
+  <a href="{% url 'product_list' %}" class="cat-chip {% if not selected_category %}active{% endif %}">
+    <span>✨ All Products</span>
+  </a>
+  {% for cat in nav_categories %}
+    <a href="{% url 'product_list' %}?category={{ cat.slug }}" class="cat-chip {% if selected_category.slug == cat.slug %}active{% endif %}">
+      <span>{{ cat.icon }} {{ cat.name }}</span>
+    </a>
+  {% endfor %}
+</div>
+
+<!-- Products Header & Filter Controls -->
+<div class="products-header" id="product-catalog">
+  <div>
+    <h2>
+      {% if search_query %}
+        Search Results for "<span class="text-gradient">{{ search_query }}</span>"
+      {% elif selected_category %}
+        {{ selected_category.name }}
+      {% else %}
+        Featured Collection
+      {% endif %}
+    </h2>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.25rem;">Showing {{ products|length }} available items</p>
+  </div>
+
+  <!-- Sort Dropdown -->
+  <form method="GET" action="{% url 'product_list' %}" style="display:flex; align-items:center; gap:0.5rem;">
+    {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category.slug }}">{% endif %}
+    {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+    <label for="sort-select" style="font-size:0.85rem; color:var(--text-muted);">Sort by:</label>
+    <select id="sort-select" name="sort" onchange="this.form.submit()" class="form-control" style="padding:0.45rem 0.9rem; width:auto;">
+      <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest First</option>
+      <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+      <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+      <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Highest Rated</option>
+    </select>
+  </form>
+</div>
+
+<!-- Product Cards Grid -->
+{% if products %}
+  <div class="product-grid">
+    {% for product in products %}
+      <div class="product-card" id="product-card-{{ product.id }}">
+        
+        {% if product.discount_percent > 0 %}
+          <span class="product-badge">-{{ product.discount_percent }}% OFF</span>
+        {% elif product.is_featured %}
+          <span class="product-badge" style="background:var(--primary);">FEATURED</span>
+        {% endif %}
+
+        <a href="{% url 'product_detail' product.slug %}" class="product-img-wrapper">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+          {% else %}
+            <div style="font-size:3rem; opacity:0.3;">📦</div>
+          {% endif %}
+        </a>
+
+        <div class="product-info">
+          <span class="product-cat">{{ product.category.name }}</span>
+          <a href="{% url 'product_detail' product.slug %}" class="product-title">{{ product.name }}</a>
+          
+          <div class="product-rating">
+            <span>★ {{ product.rating }}</span>
+            <span style="color:var(--text-dim); font-size:0.8rem;">({{ product.review_count }} reviews)</span>
+          </div>
+
+          <div class="product-bottom">
+            <div class="product-price">
+              <span class="price-current">${{ product.price }}</span>
+              {% if product.old_price %}
+                <span class="price-old">${{ product.old_price }}</span>
+              {% endif %}
+            </div>
+
+            <form action="{% url 'cart_add' product.id %}" method="POST" class="ajax-add-to-cart">
+              {% csrf_token %}
+              <input type="hidden" name="quantity" value="1">
+              <button type="submit" class="btn btn-primary btn-sm" id="add-to-cart-btn-{{ product.id }}">
+                <span>+ Add to Cart</span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="card" style="text-align:center; padding:4rem 2rem; margin:2rem 0;">
+    <div style="font-size:3.5rem; margin-bottom:1rem;">🔍</div>
+    <h3>No Products Found</h3>
+    <p style="color:var(--text-muted); margin-top:0.5rem;">Try refining your search terms or browse our active category tabs.</p>
+    <a href="{% url 'product_list' %}" class="btn btn-secondary" style="margin-top:1.5rem;">View All Products</a>
+  </div>
+{% endif %}
+
+{% endblock %}
